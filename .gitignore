@@ -28,6 +28,7 @@ dist-ssr
 .mars
 .opencode
 .playwright-cli
+brainstorm/
 
 # Meridian / mars tooling config (user-local, may contain personal preferences)
 mars.lock
