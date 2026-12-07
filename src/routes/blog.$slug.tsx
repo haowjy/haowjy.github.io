@@ -11,6 +11,11 @@ import {
   WorkspaceCacheDiagram,
 } from '@/components/viz'
 import { posts } from '@/content/blog'
+import {
+  getBlogMissingPostMeta,
+  getBlogPostMeta,
+} from '@/content/blog/metadata'
+import RouteMetaTag from '@/seo/RouteMeta'
 
 const mdxComponents = {
   StatHero,
@@ -41,49 +46,60 @@ export default function WritingPostRoute() {
     }
   }, [slug])
 
+  const pageMeta = useMemo(
+    () => (ctx ? getBlogPostMeta(ctx.post) : getBlogMissingPostMeta(slug)),
+    [ctx, slug],
+  )
+
   if (!ctx) {
     return (
-      <article className="post-layout">
-        <div className="post-layout__page paper-noise">
-          <header className="post-layout__header">
-            <Link to="/blog" className="post-layout__back">
-              <span aria-hidden="true" className="post-layout__back-arrow">
-                <svg
-                  viewBox="0 0 16 16"
-                  width="1em"
-                  height="1em"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M13 8H3M7 4 3 8l4 4" />
-                </svg>
-              </span>
-              <span className="post-layout__back-label">Blog</span>
-            </Link>
-            <h1>Not in the archive</h1>
-            <p className="post-layout__dek">
-              The page you asked for isn’t in the archive.
-            </p>
-          </header>
-          <footer className="post-layout__footer">
-            <Link to="/blog" className="post-layout__nav-index">
-              <span className="post-layout__nav-label">the archive</span>
-              <span aria-hidden="true">✦</span>
-            </Link>
-          </footer>
-        </div>
-      </article>
+      <>
+        <RouteMetaTag meta={pageMeta} />
+        <article className="post-layout">
+          <div className="post-layout__page paper-noise">
+            <header className="post-layout__header">
+              <Link to="/blog" className="post-layout__back">
+                <span aria-hidden="true" className="post-layout__back-arrow">
+                  <svg
+                    viewBox="0 0 16 16"
+                    width="1em"
+                    height="1em"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M13 8H3M7 4 3 8l4 4" />
+                  </svg>
+                </span>
+                <span className="post-layout__back-label">Blog</span>
+              </Link>
+              <h1>Not in the archive</h1>
+              <p className="post-layout__dek">
+                The page you asked for isn’t in the archive.
+              </p>
+            </header>
+            <footer className="post-layout__footer">
+              <Link to="/blog" className="post-layout__nav-index">
+                <span className="post-layout__nav-label">the archive</span>
+                <span aria-hidden="true">✦</span>
+              </Link>
+            </footer>
+          </div>
+        </article>
+      </>
     )
   }
 
   const PostComponent = ctx.post.Component
 
   return (
-    <PostLayout post={ctx.post} prev={ctx.prev} next={ctx.next}>
-      <PostComponent components={mdxComponents} />
-    </PostLayout>
+    <>
+      <RouteMetaTag meta={pageMeta} />
+      <PostLayout post={ctx.post} prev={ctx.prev} next={ctx.next}>
+        <PostComponent components={mdxComponents} />
+      </PostLayout>
+    </>
   )
 }
